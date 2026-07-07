@@ -1,0 +1,1633 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sip & Savour - 프리미엄 테이스팅 노트</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display for headers & Noto Sans KR for body -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #0b0b0d;
+        }
+        .serif-title {
+            font-family: 'Playfair Display', serif;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #121214;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2e2e33;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #d97706;
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        gold: {
+                            50: '#fdfbeb',
+                            100: '#fbf5c5',
+                            200: '#f8ea8c',
+                            300: '#f4da4e',
+                            400: '#f0c622',
+                            500: '#d97706', /* Main accent amber-600 */
+                            600: '#b45309',
+                            700: '#854005',
+                            800: '#5c2d05',
+                            900: '#401f03',
+                        },
+                        dark: {
+                            950: '#070708',
+                            900: '#0b0b0d',
+                            800: '#121215',
+                            700: '#1e1e24',
+                            600: '#2a2a32',
+                            500: '#3e3e4a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="text-gray-200 min-h-screen flex flex-col">
+
+    <!-- Navigation Bar -->
+    <nav class="bg-dark-950 border-b border-dark-700 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-3">
+                    <div class="p-2 bg-gradient-to-br from-gold-500 to-amber-800 rounded-lg text-black shadow-lg shadow-gold-900/40">
+                        <i data-lucide="wine" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <span class="serif-title text-xl font-bold tracking-widest bg-gradient-to-r from-gold-100 via-gold-400 to-amber-500 bg-clip-text text-transparent">SIP & SAVOUR</span>
+                        <span class="hidden sm:inline-block text-xs text-amber-500/80 font-medium ml-2 uppercase tracking-widest">Tasting Archive</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition text-gold-500 bg-dark-800 border border-gold-500/20">
+                        <i data-lucide="layout-dashboard" class="w-4 h-4 inline-block mr-1"></i> 대시보드
+                    </button>
+                    <button onclick="switchTab('archive')" id="nav-archive" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition text-gray-400 hover:text-white">
+                        <i data-lucide="book-open" class="w-4 h-4 inline-block mr-1"></i> 시음노트
+                    </button>
+                    <button onclick="switchTab('add-note')" id="nav-add-note" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition text-gray-400 hover:text-white bg-gold-500/10 hover:bg-gold-500/20 border border-gold-500/10 hover:border-gold-500/30">
+                        <i data-lucide="plus-circle" class="w-4 h-4 inline-block mr-1"></i> 새 노트 작성
+                    </button>
+                    <a href="https://padlet.com/arnoldhs3317/padlet-6cjvk98ngquctv6k" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-lg text-sm font-medium transition text-gray-400 hover:text-white hover:bg-dark-800/60 border border-transparent hover:border-dark-700/50 flex items-center gap-1.5">
+                        <i data-lucide="message-square" class="w-4 h-4"></i> <span class="hidden xs:inline-block sm:inline-block">방명록</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Custom Toast Notification Box -->
+    <div id="toast-box" class="fixed top-20 right-4 z-50 transform translate-x-full transition-transform duration-300 ease-out">
+        <div class="bg-dark-800 border-l-4 border-gold-500 text-gray-100 p-4 rounded-r-lg shadow-2xl flex items-center gap-3 min-w-[300px]">
+            <i data-lucide="check-circle" class="text-gold-500 w-5 h-5 flex-shrink-0"></i>
+            <div>
+                <p id="toast-message" class="text-sm font-medium"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN CONTAINER -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- VIEW: Dashboard -->
+        <section id="view-dashboard" class="view-section space-y-8">
+            <!-- Hero banner -->
+            <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-dark-800 to-dark-950 border border-dark-700 p-8 sm:p-12 shadow-2xl">
+                <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(217,119,6,0.1),transparent_45%)]"></div>
+                <div class="relative z-10 max-w-2xl">
+                    <span class="text-xs uppercase tracking-widest text-gold-500 font-bold">Your Private Cellar Book</span>
+                    <h1 class="serif-title text-3xl sm:text-5xl font-bold text-white mt-2 mb-4 leading-tight">알코올에 절여진 뇌를 믿지 말고 노트로 기록하자</h1>
+                    <p class="text-gray-400 text-sm sm:text-base leading-relaxed">
+                        와인, 위스키, 전통주, 맥주 등 한 모금의 미학을 기록하세요. 향긋한 아로마 휠과 정교한 레이더 프로필 차트로 당신만의 고유한 테이스팅 취향 지도를 완성해 드립니다.
+                    </p>
+                    <div class="mt-8 flex flex-wrap gap-4">
+                        <button onclick="switchTab('add-note')" class="px-5 py-3 bg-gradient-to-r from-gold-600 to-amber-700 hover:from-gold-500 hover:to-amber-600 text-black font-semibold rounded-lg shadow-lg hover:shadow-gold-500/20 transition-all flex items-center gap-2">
+                            <i data-lucide="pencil" class="w-4 h-4"></i> 지금 시음기 작성하기
+                        </button>
+                        <button onclick="loadMockData()" class="px-5 py-3 bg-dark-700 hover:bg-dark-600 text-gray-300 rounded-lg border border-dark-600 transition flex items-center gap-2">
+                            <i data-lucide="database" class="w-4 h-4"></i> 가이드 데이터 불러오기
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats grid -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <div class="bg-dark-800 border border-dark-700 p-6 rounded-xl flex items-center gap-4">
+                    <div class="p-3 bg-red-950/40 text-red-500 rounded-lg">
+                        <i data-lucide="wine" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-500">총 기록된 와인</p>
+                        <p id="stat-wine-count" class="serif-title text-2xl font-bold text-white">0개</p>
+                    </div>
+                </div>
+                <div class="bg-dark-800 border border-dark-700 p-6 rounded-xl flex items-center gap-4">
+                    <div class="p-3 bg-amber-950/40 text-amber-500 rounded-lg">
+                        <i data-lucide="glass-water" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-500">총 기록된 위스키</p>
+                        <p id="stat-whiskey-count" class="serif-title text-2xl font-bold text-white">0개</p>
+                    </div>
+                </div>
+                <div class="bg-dark-800 border border-dark-700 p-6 rounded-xl flex items-center gap-4">
+                    <div class="p-3 bg-amber-500/10 text-gold-500 rounded-lg">
+                        <i data-lucide="award" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-500">전체 최고 평점</p>
+                        <p id="stat-best-rating" class="serif-title text-2xl font-bold text-white">-</p>
+                    </div>
+                </div>
+                <div class="bg-dark-800 border border-dark-700 p-6 rounded-xl flex items-center gap-4">
+                    <div class="p-3 bg-purple-950/40 text-purple-400 rounded-lg">
+                        <i data-lucide="beer" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-500">기타 및 맥주</p>
+                        <p id="stat-etc-count" class="serif-title text-2xl font-bold text-white">0개</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard Insights Split Chart -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Chart Col -->
+                <div class="lg:col-span-2 bg-dark-800 border border-dark-700 p-6 rounded-xl flex flex-col justify-between">
+                    <div>
+                        <h3 class="serif-title text-lg font-bold text-white mb-1 flex items-center gap-2">
+                            <i data-lucide="trending-up" class="text-gold-500 w-5 h-5"></i> 내 주류 테이스트 카테고리
+                        </h3>
+                        <p class="text-xs text-gray-500">현재까지 수집된 시음 노트의 전반적인 카테고리 비율을 분석합니다.</p>
+                    </div>
+                    <div class="h-64 mt-6 flex items-center justify-center">
+                        <canvas id="categoryChart" class="max-h-full"></canvas>
+                        <div id="no-chart-placeholder" class="text-gray-500 text-sm hidden">시음 노트를 추가하면 취향 차트 분석이 표시됩니다.</div>
+                    </div>
+                </div>
+
+                <!-- Recent highlights list -->
+                <div class="bg-dark-800 border border-dark-700 p-6 rounded-xl flex flex-col">
+                    <h3 class="serif-title text-lg font-bold text-white mb-4 flex items-center gap-2">
+                        <i data-lucide="history" class="text-gold-500 w-5 h-5"></i> 최근 시음한 주류
+                    </h3>
+                    <div id="recent-notes-container" class="space-y-4 flex-grow overflow-y-auto max-h-[280px] pr-1">
+                        <!-- Dynamically filled with recent tasting notes -->
+                        <div class="text-center py-12 text-gray-500 text-sm">기록된 시음 정보가 아직 없습니다.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW: Archive -->
+        <section id="view-archive" class="view-section hidden space-y-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h2 class="serif-title text-2xl sm:text-3xl font-bold text-white">My Tasting Cellar</h2>
+                    <p class="text-sm text-gray-500 mt-1">내가 시음한 모든 가치를 모아둔 아카이브입니다.</p>
+                </div>
+                <button onclick="switchTab('add-note')" class="self-start md:self-auto px-4 py-2 bg-gold-500 hover:bg-gold-600 text-black font-semibold rounded-lg shadow-lg shadow-gold-900/10 text-sm flex items-center gap-1.5 transition">
+                    <i data-lucide="plus" class="w-4 h-4"></i> 새 노트 작성
+                </button>
+            </div>
+
+            <!-- Filters Bar -->
+            <div class="bg-dark-800 border border-dark-700 p-4 rounded-xl grid grid-cols-1 md:grid-cols-4 gap-4">
+                <!-- Search inputs -->
+                <div class="relative md:col-span-2">
+                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-500">
+                        <i data-lucide="search" class="w-4 h-4"></i>
+                    </span>
+                    <input id="search-input" type="text" placeholder="이름, 브랜드, 지역 등으로 검색..." oninput="filterNotes()" class="w-full pl-10 pr-4 py-2 bg-dark-900 border border-dark-600 rounded-lg text-sm text-gray-200 focus:outline-none focus:ring-1 focus:ring-gold-500 focus:border-gold-500">
+                </div>
+
+                <!-- Type Selector -->
+                <div>
+                    <select id="filter-type" onchange="filterNotes()" class="w-full px-3 py-2 bg-dark-900 border border-dark-600 rounded-lg text-sm text-gray-200 focus:outline-none focus:ring-1 focus:ring-gold-500 focus:border-gold-500">
+                        <option value="all">모든 주류 보기</option>
+                        <option value="Wine">와인 (Wine)</option>
+                        <option value="Whiskey">위스키 (Whiskey)</option>
+                        <option value="Beer">맥주 (Beer)</option>
+                        <option value="Korean">전통주 (Traditional)</option>
+                        <option value="Other">기타 (Other)</option>
+                    </select>
+                </div>
+
+                <!-- Sort Selector -->
+                <div>
+                    <select id="filter-sort" onchange="filterNotes()" class="w-full px-3 py-2 bg-dark-900 border border-dark-600 rounded-lg text-sm text-gray-200 focus:outline-none focus:ring-1 focus:ring-gold-500 focus:border-gold-500">
+                        <option value="newest">최신 시음순</option>
+                        <option value="highest-rating">평점 높은순</option>
+                        <option value="price-high">가격 높은순</option>
+                        <option value="price-low">가격 낮은순</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Grid Container for Notes -->
+            <div id="notes-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Dynamically filled with notes cards -->
+            </div>
+
+            <!-- No Results Placeholders -->
+            <div id="no-notes-placeholder" class="hidden text-center py-24 bg-dark-800 border border-dashed border-dark-600 rounded-2xl">
+                <i data-lucide="search-code" class="w-12 h-12 text-gray-600 mx-auto mb-3"></i>
+                <p class="text-gray-400 font-medium">검색 결과에 맞는 시음 기록이 없습니다.</p>
+                <p class="text-xs text-gray-600 mt-1">다른 키워드를 검색하거나 새로운 노트를 작성해 보세요.</p>
+            </div>
+        </section>
+
+        <!-- VIEW: Add / Edit Note Form -->
+        <section id="view-add-note" class="view-section hidden max-w-4xl mx-auto space-y-6">
+            <div class="flex items-center gap-3 border-b border-dark-700 pb-4">
+                <button onclick="switchTab('archive')" class="p-2 hover:bg-dark-800 text-gray-400 hover:text-white rounded-lg transition">
+                    <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                </button>
+                <div>
+                    <h2 id="form-title" class="serif-title text-2xl font-bold text-white">시음기 작성하기</h2>
+                    <p class="text-xs text-gray-500">이 소중한 한 잔의 시각적 특징, 풍부한 향, 미각 지표를 세련되게 담아내세요.</p>
+                </div>
+            </div>
+
+            <form id="note-form" onsubmit="saveNote(event)" class="space-y-6">
+                <input type="hidden" id="note-id"> <!-- For editing -->
+
+                <!-- Basic Info Segment -->
+                <div class="bg-dark-800 border border-dark-700 p-6 rounded-xl space-y-4">
+                    <h3 class="text-sm font-bold text-gold-500 border-b border-dark-700 pb-2 flex items-center gap-1.5 uppercase tracking-wider">
+                        <i data-lucide="info" class="w-4 h-4"></i> 1. 기본 정보
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="md:col-span-2">
+                            <label class="block text-xs text-gray-400 mb-1 font-medium">주류 이름 <span class="text-red-500">*</span></label>
+                            <input type="text" id="form-name" required placeholder="예: 맥캘란 12년 더블캐스크 / 샤토 마고 2015" class="w-full px-3 py-2 bg-dark-900 border border-dark-600 rounded-lg text-sm text-gray-200 focus:outline-none focus:ring-1 focus:ring-gold-500 focus:border-gold-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-gray-400 mb-1 font-medium">주류 구분 <span class="text-red-500">*</span></label>
+                            <select id="form-type" onchange="onTypeChange()" class="w-full px-3 py-2 bg-dark-900 border border-dark-600 rounded-lg text-sm text-gray-200 focus:outline-none focus:ring-1 focus:ring-gold-500 focus:border-gold-500">
+                                <option value="Wine">와인 (Wine)</option>
+                                <option value="Whiskey">위스키 (Whiskey)</option>
+                                <option value="Beer">맥주 (Beer)</option>
+                                <option value="Korean">전통주 (Traditional)</option>
+                                <option value="Other">기타 (Other)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div>
+                            <label class="block text-xs text-gray-400 mb-1 font-medium">제조사 / 브랜드</label>
+                            <input type="text" id="form-producer" placeholder="예: Macallan" class="w-full px-3 py-2 bg-dark-900 border border-dark-600 rounded-lg text-sm text-gray-200 focus:outline-none focus:ring-1 focus:ring-gold-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-gray-400 mb-1 font-medium">생산국가 / 지역</label>
+                            <input type="text" id="form-region" placeholder="예: 스코틀랜드 하이랜드" class="w-full px-3 py-2 bg-dark-900 border border-dark-600 rounded-lg text-sm text-gray-200 focus:outline-none focus:ring-1 focus:ring-gold-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-gray-400 mb-1 font-medium">빈티지 / 숙성연도</label>
+                            <input type="text" id="form-vintage" placeholder="예: 2018 / 12 Years" class="w-full px-3 py-2 bg-dark-900 border border-dark-600 rounded-lg text-sm text-gray-200 focus:outline-none focus:ring-1 focus:ring-gold-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-gray-400 mb-1 font-medium">알코올 도수 (%)</label>
+                            <input type="number" id="form-abv" step="0.1" placeholder="예: 40" class="w-full px-3 py-2 bg-dark-900 border border-dark-600 rounded-lg text-sm text-gray-200 focus:outline-none focus:ring-1 focus:ring-gold-500">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs text-gray-400 mb-1 font-medium">구매 가격 (원)</label>
+                            <input type="number" id="form-price" placeholder="예: 120000" class="w-full px-3 py-2 bg-dark-900 border border-dark-600 rounded-lg text-sm text-gray-200 focus:outline-none focus:ring-1 focus:ring-gold-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-gray-400 mb-1 font-medium">시음 일자</label>
+                            <input type="date" id="form-date" class="w-full px-3 py-2 bg-dark-900 border border-dark-600 rounded-lg text-sm text-gray-200 focus:outline-none focus:ring-1 focus:ring-gold-500">
+                        </div>
+                        <div class="col-span-2 md:col-span-1">
+                            <label class="block text-xs text-gray-400 mb-1 font-medium">전체 평점</label>
+                            <div class="flex items-center gap-1 mt-1">
+                                <span class="text-sm text-gray-400 mr-2" id="rating-label">3.0</span>
+                                <div class="flex gap-1.5" id="form-star-rating">
+                                    <!-- Dynamic interactive gold stars -->
+                                </div>
+                                <input type="hidden" id="form-rating-value" value="3.0">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visuals & Aromas -->
+                <div class="bg-dark-800 border border-dark-700 p-6 rounded-xl space-y-4">
+                    <h3 class="text-sm font-bold text-gold-500 border-b border-dark-700 pb-2 flex items-center gap-1.5 uppercase tracking-wider">
+                        <i data-lucide="eye" class="w-4 h-4"></i> 2. 시각 & 후각 (Visuals & Nose)
+                    </h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Color Selector -->
+                        <div>
+                            <label class="block text-xs text-gray-400 mb-2 font-medium">외관 색상 (Color)</label>
+                            <div class="flex items-center gap-4">
+                                <input type="color" id="form-color-picker" value="#b45309" oninput="updateColorPreview()" class="w-12 h-12 bg-transparent border-0 rounded cursor-pointer">
+                                <div class="flex-grow">
+                                    <input type="text" id="form-color-name" placeholder="직접 어울리는 컬러 색상명 기재 (예: 루비색, 골드)" class="w-full px-3 py-2 bg-dark-900 border border-dark-600 rounded-lg text-sm text-gray-200 focus:outline-none focus:ring-1 focus:ring-gold-500">
+                                </div>
+                            </div>
+                            <div class="mt-3 flex flex-wrap gap-1.5" id="color-presets">
+                                <!-- Preset color buttons dynamically rendered based on alcohol type -->
+                            </div>
+                        </div>
+
+                        <!-- Aromas Wheel tag selector -->
+                        <div>
+                            <label class="block text-xs text-gray-400 mb-2 font-medium">아로마 & 향 (Aromas - 다중선택)</label>
+                            <div id="aroma-tag-pool" class="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto p-1.5 border border-dark-700 bg-dark-900 rounded-lg">
+                                <!-- Interactive tags will be populated here -->
+                            </div>
+                            <!-- Custom tag adder -->
+                            <div class="mt-2 flex gap-2">
+                                <input type="text" id="custom-aroma-input" placeholder="새로운 향 태그 추가..." class="flex-grow px-2.5 py-1.5 bg-dark-900 border border-dark-600 rounded-lg text-xs text-gray-200 focus:outline-none focus:ring-1 focus:ring-gold-500">
+                                <button type="button" onclick="addCustomAromaTag()" class="px-3 py-1.5 bg-dark-700 hover:bg-dark-600 text-gold-500 hover:text-gold-400 rounded-lg text-xs font-semibold transition">추가</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sensory & Live Profile Preview -->
+                <div class="bg-dark-800 border border-dark-700 p-6 rounded-xl space-y-4">
+                    <h3 class="text-sm font-bold text-gold-500 border-b border-dark-700 pb-2 flex items-center gap-1.5 uppercase tracking-wider">
+                        <i data-lucide="sliders" class="w-4 h-4"></i> 3. 미각 세부 프로필 (Palate & Finish)
+                    </h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                        <!-- Taste Sliders -->
+                        <div class="space-y-4">
+                            <!-- Slider 1 -->
+                            <div>
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span class="text-gray-300 font-medium flex items-center gap-1"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-yellow-600"></i> 단맛 (Sweetness)</span>
+                                    <span id="slider-sweetness-val" class="text-gold-500 font-bold">3</span>
+                                </div>
+                                <input type="range" id="slider-sweetness" min="1" max="5" value="3" oninput="updateLiveChart()" class="w-full accent-gold-500 bg-dark-900 h-1.5 rounded-lg appearance-none cursor-pointer">
+                                <div class="flex justify-between text-[10px] text-gray-500 px-1">
+                                    <span>없음/드라이</span>
+                                    <span>중간</span>
+                                    <span>매우 달콤함</span>
+                                </div>
+                            </div>
+                            <!-- Slider 2 -->
+                            <div>
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span class="text-gray-300 font-medium flex items-center gap-1"><i data-lucide="zap" class="w-3.5 h-3.5 text-orange-500"></i> 산미 (Acidity)</span>
+                                    <span id="slider-acidity-val" class="text-gold-500 font-bold">3</span>
+                                </div>
+                                <input type="range" id="slider-acidity" min="1" max="5" value="3" oninput="updateLiveChart()" class="w-full accent-gold-500 bg-dark-900 h-1.5 rounded-lg appearance-none cursor-pointer">
+                                <div class="flex justify-between text-[10px] text-gray-500 px-1">
+                                    <span>부드러움/낮음</span>
+                                    <span>균형잡힌</span>
+                                    <span>찌릿하고 강렬</span>
+                                </div>
+                            </div>
+                            <!-- Slider 3 (Dynamic name Wine: Tannin / Whiskey: Peaty) -->
+                            <div>
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span id="slider-tannin-label" class="text-gray-300 font-medium flex items-center gap-1"><i data-lucide="droplet" class="w-3.5 h-3.5 text-red-700"></i> 탄닌 (Tannins)</span>
+                                    <span id="slider-tannin-val" class="text-gold-500 font-bold">3</span>
+                                </div>
+                                <input type="range" id="slider-tannin" min="1" max="5" value="3" oninput="updateLiveChart()" class="w-full accent-gold-500 bg-dark-900 h-1.5 rounded-lg appearance-none cursor-pointer">
+                                <div class="flex justify-between text-[10px] text-gray-500 px-1" id="slider-tannin-range-desc">
+                                    <span>매끈함/가벼움</span>
+                                    <span>떫음 중간</span>
+                                    <span>매우 떫음/우디</span>
+                                </div>
+                            </div>
+                            <!-- Slider 4 -->
+                            <div>
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span class="text-gray-300 font-medium flex items-center gap-1"><i data-lucide="weight" class="w-3.5 h-3.5 text-teal-600"></i> 바디감 (Body)</span>
+                                    <span id="slider-body-val" class="text-gold-500 font-bold">3</span>
+                                </div>
+                                <input type="range" id="slider-body" min="1" max="5" value="3" oninput="updateLiveChart()" class="w-full accent-gold-500 bg-dark-900 h-1.5 rounded-lg appearance-none cursor-pointer">
+                                <div class="flex justify-between text-[10px] text-gray-500 px-1">
+                                    <span>물처럼 가벼움</span>
+                                    <span>적당함/미디엄</span>
+                                    <span>묵직하고 크리미</span>
+                                </div>
+                            </div>
+                            <!-- Slider 5 -->
+                            <div>
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span class="text-gray-300 font-medium flex items-center gap-1"><i data-lucide="hourglass" class="w-3.5 h-3.5 text-purple-600"></i> 여운 (Finish)</span>
+                                    <span id="slider-finish-val" class="text-gold-500 font-bold">3</span>
+                                </div>
+                                <input type="range" id="slider-finish" min="1" max="5" value="3" oninput="updateLiveChart()" class="w-full accent-gold-500 bg-dark-900 h-1.5 rounded-lg appearance-none cursor-pointer">
+                                <div class="flex justify-between text-[10px] text-gray-500 px-1">
+                                    <span>순식간에 사라짐</span>
+                                    <span>보통 여운</span>
+                                    <span>입안에 길게 유지</span>
+                                </div>
+                            </div>
+                            <!-- Slider 6 -->
+                            <div>
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span class="text-gray-300 font-medium flex items-center gap-1"><i data-lucide="flame" class="w-3.5 h-3.5 text-red-500"></i> 알코올 튐 / 화함 (Heat)</span>
+                                    <span id="slider-heat-val" class="text-gold-500 font-bold">3</span>
+                                </div>
+                                <input type="range" id="slider-heat" min="1" max="5" value="3" oninput="updateLiveChart()" class="w-full accent-gold-500 bg-dark-900 h-1.5 rounded-lg appearance-none cursor-pointer">
+                                <div class="flex justify-between text-[10px] text-gray-500 px-1">
+                                    <span>차분하고 부드러움</span>
+                                    <span>적당히 후끈함</span>
+                                    <span>스파이시/강한 타격</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Real-time Chart Sandbox -->
+                        <div class="flex flex-col items-center justify-center p-4 bg-dark-900 rounded-xl border border-dark-700 h-80 relative">
+                            <span class="absolute top-2 left-2 text-[10px] uppercase font-bold tracking-widest text-gray-500">Live Profile</span>
+                            <div class="w-full h-full max-h-64 flex items-center justify-center">
+                                <canvas id="liveRadarChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detailed Reviews -->
+                <div class="bg-dark-800 border border-dark-700 p-6 rounded-xl space-y-4">
+                    <h3 class="text-sm font-bold text-gold-500 border-b border-dark-700 pb-2 flex items-center gap-1.5 uppercase tracking-wider">
+                        <i data-lucide="quote" class="w-4 h-4"></i> 4. 총평 및 페어링 푸드 (Final Notes)
+                    </h3>
+                    <div>
+                        <label class="block text-xs text-gray-400 mb-1 font-medium">페어링 푸드 / 어울리는 음식</label>
+                        <input type="text" id="form-food" placeholder="예: 구운 스테이크, 다크 초콜릿, 훈제 연어 등" class="w-full px-3 py-2 bg-dark-900 border border-dark-600 rounded-lg text-sm text-gray-200 focus:outline-none focus:ring-1 focus:ring-gold-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-400 mb-1 font-medium">상세 테이스팅 코멘트</label>
+                        <textarea id="form-comments" rows="4" placeholder="맛과 분위기, 첫 한 모금부터 피니시까지의 흐름, 느낀 직관적인 총평을 자유롭게 서술하세요..." class="w-full px-3 py-2 bg-dark-900 border border-dark-600 rounded-lg text-sm text-gray-200 focus:outline-none focus:ring-1 focus:ring-gold-500 focus:border-gold-500"></textarea>
+                    </div>
+                </div>
+
+                <!-- Submit Area -->
+                <div class="flex justify-end gap-3 pt-4">
+                    <button type="button" onclick="switchTab('archive')" class="px-5 py-2.5 bg-dark-700 hover:bg-dark-600 text-gray-300 rounded-lg text-sm font-medium transition">
+                        취소
+                    </button>
+                    <button type="submit" class="px-6 py-2.5 bg-gold-500 hover:bg-gold-600 text-black font-semibold rounded-lg text-sm shadow-lg shadow-gold-500/10 transition">
+                        노트 저장하기
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- VIEW: Detail Modal (Overlay dialog) -->
+        <div id="detail-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+            <div class="bg-dark-800 border border-dark-700 rounded-2xl w-full max-w-4xl shadow-2xl relative overflow-hidden my-8 max-h-[90vh] flex flex-col">
+                <!-- Top Accents gradient -->
+                <div class="h-1.5 w-full bg-gradient-to-r from-red-600 via-amber-500 to-gold-500"></div>
+                
+                <!-- Modal Navigation / Actions -->
+                <div class="p-4 border-b border-dark-700 flex justify-between items-center bg-dark-900">
+                    <span class="text-xs uppercase tracking-widest text-gold-500 font-bold flex items-center gap-1.5">
+                        <i data-lucide="newspaper" class="w-4 h-4"></i> TASTING RECORD DETAIL
+                    </span>
+                    <div class="flex items-center gap-2">
+                        <button id="btn-modal-edit" class="p-2 hover:bg-dark-800 text-gray-400 hover:text-white rounded-lg transition" title="수정">
+                            <i data-lucide="edit-3" class="w-5 h-5"></i>
+                        </button>
+                        <button id="btn-modal-delete" class="p-2 hover:bg-dark-800 text-red-400 hover:text-red-500 rounded-lg transition" title="삭제">
+                            <i data-lucide="trash-2" class="w-5 h-5"></i>
+                        </button>
+                        <button onclick="closeDetailModal()" class="p-2 hover:bg-dark-800 text-gray-400 hover:text-white rounded-lg transition" title="닫기">
+                            <i data-lucide="x" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Modal Scrollable Content -->
+                <div class="p-6 md:p-8 overflow-y-auto flex-grow space-y-8" id="modal-content-wrapper">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        <!-- Left main label card -->
+                        <div class="md:col-span-2 space-y-6">
+                            <div>
+                                <span id="modal-badge-type" class="px-2.5 py-1 bg-gold-500/20 text-gold-400 rounded-full text-xs font-semibold tracking-wide uppercase">Wine</span>
+                                <h2 id="modal-title-name" class="serif-title text-2xl md:text-4xl font-black text-white mt-3 leading-tight">샤토 마고 2015 (Château Margaux)</h2>
+                                <p id="modal-producer-region" class="text-sm text-gray-400 mt-1">Chateau Margaux • 프랑스 보르도 메독</p>
+                            </div>
+
+                            <!-- Highlights specs block -->
+                            <div class="grid grid-cols-3 gap-4 p-4 bg-dark-900 rounded-xl border border-dark-700/60">
+                                <div>
+                                    <p class="text-[10px] text-gray-500 uppercase tracking-widest">빈티지 / 연산</p>
+                                    <p id="modal-spec-vintage" class="text-sm font-semibold text-white mt-0.5">2015</p>
+                                </div>
+                                <div>
+                                    <p class="text-[10px] text-gray-500 uppercase tracking-widest">알코올 도수</p>
+                                    <p id="modal-spec-abv" class="text-sm font-semibold text-white mt-0.5">14.0%</p>
+                                </div>
+                                <div>
+                                    <p class="text-[10px] text-gray-500 uppercase tracking-widest">가격</p>
+                                    <p id="modal-spec-price" class="text-sm font-semibold text-white mt-0.5">₩1,200,000</p>
+                                </div>
+                            </div>
+
+                            <!-- Star ratings / Date row -->
+                            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-dark-700/60 pb-4">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-xs text-gray-400">종합 평가:</span>
+                                    <div id="modal-stars-container" class="flex gap-1"></div>
+                                    <span id="modal-stars-num" class="text-sm text-gold-500 font-bold ml-1">4.5 / 5.0</span>
+                                </div>
+                                <div class="text-xs text-gray-500">
+                                    시음일: <span id="modal-spec-date" class="text-gray-300 font-medium">2026-05-15</span>
+                                </div>
+                            </div>
+
+                            <!-- Appearance / Color circle -->
+                            <div>
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-gold-500 mb-2">외관 (Appearance)</h4>
+                                <div class="flex items-center gap-3">
+                                    <div id="modal-color-swatch" class="w-8 h-8 rounded-full ring-2 ring-dark-600 ring-offset-2 ring-offset-dark-800" style="background-color: rgb(114, 21, 39);"></div>
+                                    <div>
+                                        <p id="modal-color-name" class="text-sm font-semibold text-white">깊은 가넷 루비 레드</p>
+                                        <p class="text-[10px] text-gray-500">수색 지표</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Aromas tag bundle -->
+                            <div>
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-gold-500 mb-2">대표 아로마 (Aromas)</h4>
+                                <div id="modal-aromas-container" class="flex flex-wrap gap-2">
+                                    <span class="px-2.5 py-1 bg-dark-900 border border-dark-600 rounded-lg text-xs text-gray-300">검은 과일</span>
+                                    <span class="px-2.5 py-1 bg-dark-900 border border-dark-600 rounded-lg text-xs text-gray-300">오크</span>
+                                    <span class="px-2.5 py-1 bg-dark-900 border border-dark-600 rounded-lg text-xs text-gray-300">바닐라</span>
+                                </div>
+                            </div>
+
+                            <!-- Pairings & Food -->
+                            <div id="modal-food-block">
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-gold-500 mb-1.5">추천 마리아주 / 안주</h4>
+                                <p id="modal-food-text" class="text-sm text-gray-300">구운 양갈비, 트러플 오일 파스타</p>
+                            </div>
+                        </div>
+
+                        <!-- Right radar profile info -->
+                        <div class="flex flex-col items-center justify-start bg-dark-900 p-6 rounded-2xl border border-dark-700/60 space-y-6">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-gold-500 text-center">팔레트 지표 레이더 (Palate Chart)</h4>
+                            
+                            <!-- Radar Canvas container inside details -->
+                            <div class="w-full max-h-56 flex items-center justify-center">
+                                <canvas id="modalRadarChart"></canvas>
+                            </div>
+
+                            <!-- Profile numbers helper list -->
+                            <div class="w-full text-xs space-y-1.5 border-t border-dark-700/60 pt-4">
+                                <div class="flex justify-between">
+                                    <span class="text-gray-500">단맛</span>
+                                    <span id="modal-p-sweet" class="font-bold text-gray-300">3 / 5</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-500">산미</span>
+                                    <span id="modal-p-acid" class="font-bold text-gray-300">4 / 5</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span id="modal-p-tannin-lbl" class="text-gray-500">탄닌</span>
+                                    <span id="modal-p-tannin" class="font-bold text-gray-300">4 / 5</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-500">바디감</span>
+                                    <span id="modal-p-body" class="font-bold text-gray-300">4 / 5</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-500">여운</span>
+                                    <span id="modal-p-finish" class="font-bold text-gray-300">5 / 5</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-500">알코올 튐</span>
+                                    <span id="modal-p-heat" class="font-bold text-gray-300">2 / 5</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Full descriptions notes at the bottom -->
+                    <div class="border-t border-dark-700/60 pt-6">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-gold-500 mb-2.5">전문 테이스팅 코멘트 (Review Notes)</h4>
+                        <blockquote id="modal-comments-text" class="text-gray-300 text-sm leading-relaxed bg-dark-900 p-5 rounded-xl border border-dark-700/50 whitespace-pre-line italic">
+                            "첫 향에서 풍겨오는 검은 베리류와 섬세한 가죽, 정향 등의 깊이가 압도적입니다. 높은 평점답게 부드러우면서도 단단히 조여주는 벨벳 같은 탄닌이 혀를 장악하며, 산도가 이를 훌륭히 받쳐줍니다. 피니시는 30초 이상 유지되며 바닐라와 민트향으로 이어집니다."
+                        </blockquote>
+                    </div>
+                </div>
+                
+                <!-- Close Actions -->
+                <div class="p-4 bg-dark-900 border-t border-dark-700/80 flex justify-end">
+                    <button onclick="closeDetailModal()" class="px-5 py-2 bg-dark-700 hover:bg-dark-600 text-gray-300 rounded-lg text-xs font-medium transition">
+                        닫기
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-dark-950 border-t border-dark-700 py-6 text-center text-xs text-gray-600">
+        <div class="max-w-7xl mx-auto px-4">
+            <p class="serif-title tracking-widest text-gold-500 font-semibold mb-1">SIP & SAVOUR TASTING SYSTEM</p>
+            <p>© 2026 Sip & Savour Inc. All taste records stored locally inside browser database.</p>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT STATE & OPERATIONS -->
+    <script>
+        // State variables
+        let tastingNotes = [];
+        let liveChartInstance = null;
+        let modalChartInstance = null;
+        let categoryChartInstance = null;
+        let selectedFormAromas = [];
+        let currentRatingValue = 3.0;
+
+        // Theme based Preset Aroma pool categories
+        const aromaPresets = {
+            "Wine": ["레드 체리", "자두", "블랙베리", "오크", "바닐라", "정향", "가죽", "흙향", "가죽", "초콜릿", "시트러스", "청사과", "복숭아", "미네랄", "장미", "버터"],
+            "Whiskey": ["바닐라", "카라멜", "오크", "피트/스모크", "꿀", "말린 과일", "시나몬", "초콜릿", "시트러스/레몬", "맥아/곡물", "견과류", "피니시스파이시"],
+            "Beer": ["홉향", "감귤/시트러스", "효모", "빵/밀", "에스프레소", "카라멜", "허브", "바나나", "소나무", "과일향"],
+            "Korean": ["밀누룩", "참외", "사과", "대추", "쌀 단맛", "인삼", "매실", "배", "약재향", "야생화", "구수한 곡물향"],
+            "Other": ["민트", "풀향", "레몬그라스", "진저", "바닐라빈", "스파이시", "설탕시럽", "베리믹스"]
+        };
+
+        // Theme based Color Preset Palette
+        const colorPalettePresets = {
+            "Wine": [
+                { name: "진한 가넷", value: "#58111a" },
+                { name: "루비 레드", value: "#a21caf" },
+                { name: "연한 핑크", value: "#fb7185" },
+                { name: "볏짚색/스트로우", value: "#fef08a" },
+                { name: "옅은 황금빛", value: "#fde047" },
+                { name: "로제", value: "#fda4af" }
+            ],
+            "Whiskey": [
+                { name: "옅은 금색 (Pale Gold)", value: "#fef08a" },
+                { name: "황금색 (Gold)", value: "#eab308" },
+                { name: "호박색 (Amber)", value: "#d97706" },
+                { name: "진한 구리색 (Copper)", value: "#ca8a04" },
+                { name: "가호가니 (Mahogany)", value: "#854005" }
+            ],
+            "Beer": [
+                { name: "연한 황금", value: "#fef08a" },
+                { name: "구리빛 황금", value: "#eab308" },
+                { name: "진한 갈색/다크", value: "#78350f" },
+                { name: "블랙/스타우트", value: "#1e1b4b" }
+            ],
+            "Korean": [
+                { name: "투명함", value: "#f8fafc" },
+                { name: "맑은 청백", value: "#f1f5f9" },
+                { name: "미색/뿌연 백색", value: "#fef3c7" },
+                { name: "누런 황금색", value: "#f59e0b" }
+            ],
+            "Other": [
+                { name: "투명", value: "#ffffff" },
+                { name: "진홍빛", value: "#dc2626" },
+                { name: "파스텔 그린", value: "#86efac" }
+            ]
+        };
+
+        window.onload = function() {
+            // Check for Local Storage
+            const savedData = localStorage.getItem('sip_savour_notes');
+            if (savedData) {
+                tastingNotes = JSON.parse(savedData);
+            } else {
+                // If totally empty, provide initial visual guidelines
+                tastingNotes = [];
+            }
+
+            // Initialize Icons
+            lucide.createIcons();
+            
+            // Setup Default Form Parameters
+            setTodayDate();
+            onTypeChange(); 
+            buildStarRatingSelector();
+
+            // Render Dashboard & Archive views
+            switchTab('dashboard');
+            renderDashboard();
+            renderArchive();
+            initLiveRadarChart();
+        }
+
+        // Helper: Date autofill
+        function setTodayDate() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('form-date').value = today;
+        }
+
+        // Guide data loader for immediate beautiful display
+        function loadMockData() {
+            const mockNotes = [
+                {
+                    id: "mock-1",
+                    name: "맥캘란 12년 더블캐스크 (The Macallan 12 Years Double Cask)",
+                    type: "Whiskey",
+                    producer: "The Macallan",
+                    region: "스코틀랜드 스페이사이드",
+                    vintage: "12 Years",
+                    abv: 40,
+                    price: 135000,
+                    date: "2026-06-20",
+                    rating: 4.5,
+                    color: "#d97706",
+                    colorName: "호박색 (Amber)",
+                    aromas: ["카라멜", "바닐라", "오크", "꿀", "말린 과일"],
+                    food: "다크 초콜릿, 블루 치즈",
+                    comments: "더블 캐스크 고유의 부드럽고 달콤한 밸런스가 매우 탁월합니다. 버번 오크통의 바닐라 풍미와 셰리 캐스크 특유의 건과일 힌트가 균형 있게 다가옵니다. 알코올 타격감도 얌전한 편이어서 입안에 장벽 없이 즐기기에 최적의 싱글몰트입니다.",
+                    palate: {
+                        sweetness: 4,
+                        acidity: 2,
+                        tannin: 3, // For whiskey we interpret this slider as Peaty/Woody
+                        body: 3,
+                        finish: 4,
+                        heat: 3
+                    }
+                },
+                {
+                    id: "mock-2",
+                    name: "샤토 마고 2015 빈티지 (Château Margaux 2015)",
+                    type: "Wine",
+                    producer: "Château Margaux",
+                    region: "프랑스 보르도 메독",
+                    vintage: "2015",
+                    abv: 14,
+                    price: 1550000,
+                    date: "2026-07-02",
+                    rating: 5.0,
+                    color: "#58111a",
+                    colorName: "진한 가넷 루비",
+                    aromas: ["레드 체리", "자두", "오크", "가죽", "초콜릿"],
+                    food: "최고급 한우 안심 스테이크",
+                    comments: "인생 최고의 보르도 와인 중 하나. 2015 빈티지는 완벽한 밸런스를 보여줍니다. 입안 가득 감싸는 실키한 감촉과 구조감이 압도적이며, 묵직하지만 아주 정교하게 조여주는 탄닌과 생동감 넘치는 산도가 최고의 하모니를 이룹니다. 피니시는 삼킨 이후에도 1분 가까이 여운을 남깁니다.",
+                    palate: {
+                        sweetness: 1,
+                        acidity: 4,
+                        tannin: 5,
+                        body: 4,
+                        finish: 5,
+                        heat: 2
+                    }
+                },
+                {
+                    id: "mock-3",
+                    name: "복순도가 손막걸리",
+                    type: "Korean",
+                    producer: "복순도가",
+                    region: "울산 울주군",
+                    vintage: "N/A",
+                    abv: 6.5,
+                    price: 12000,
+                    date: "2026-06-15",
+                    rating: 4.0,
+                    color: "#fef3c7",
+                    colorName: "뿌연 우윳빛 황금색",
+                    aromas: ["쌀 단맛", "사과", "밀누룩", "참외"],
+                    food: "전통 미나리전, 육회",
+                    comments: "천연 탄산의 강렬함과 산뜻함이 돋보이는 훌륭한 생막걸리. 발효 과정에서 우러난 천연 스파클링이 강하여 열 때 신중을 가해야 합니다. 요구르트 같은 부드러운 산미와 기분 좋은 가벼운 단맛이 조화롭게 어우러져 한식 부침개 요리와의 페어링이 전설적입니다.",
+                    palate: {
+                        sweetness: 4,
+                        acidity: 4,
+                        tannin: 1,
+                        body: 3,
+                        finish: 3,
+                        heat: 1
+                    }
+                }
+            ];
+
+            tastingNotes = mockNotes;
+            saveToLocalStorage();
+            renderDashboard();
+            renderArchive();
+            showToast("성공적으로 고품격 가이드 데이터를 로드했습니다!");
+        }
+
+        // Navigation Tab Switcher
+        function switchTab(targetTab) {
+            // Update Tab Content Visibility
+            document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`view-${targetTab}`).classList.remove('hidden');
+
+            // Update Tab Style Accent
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-gold-500', 'bg-dark-800', 'border', 'border-gold-500/20');
+                btn.classList.add('text-gray-400', 'hover:text-white');
+            });
+
+            const currentActiveBtn = document.getElementById(`nav-${targetTab}`);
+            if (currentActiveBtn) {
+                currentActiveBtn.classList.remove('text-gray-400', 'hover:text-white');
+                currentActiveBtn.classList.add('text-gold-500', 'bg-dark-800', 'border', 'border-gold-500/20');
+            }
+
+            // Custom UI triggers based on target
+            if (targetTab === 'add-note') {
+                resetForm();
+            } else if (targetTab === 'dashboard') {
+                renderDashboard();
+            } else if (targetTab === 'archive') {
+                renderArchive();
+            }
+        }
+
+        // Dynamic adjust Aroma preset and Sliders based on Selected Beverage Type
+        function onTypeChange() {
+            const selectType = document.getElementById('form-type').value;
+
+            // Handle Slider label adjustments (Wine uses Tannin / Whiskey uses Peat Woody descriptor)
+            const tanninLabel = document.getElementById('slider-tannin-label');
+            const tanninDesc = document.getElementById('slider-tannin-range-desc');
+
+            if (selectType === 'Whiskey') {
+                tanninLabel.innerHTML = `<i data-lucide="droplet" class="w-3.5 h-3.5 text-amber-700"></i> 오크 & 피트감 (Oaky / Peaty)`;
+                tanninDesc.innerHTML = `<span>부드러움/오크없음</span><span>중간</span><span>매우 드라이/피트 스모키</span>`;
+            } else if (selectType === 'Wine') {
+                tanninLabel.innerHTML = `<i data-lucide="droplet" class="w-3.5 h-3.5 text-red-700"></i> 탄닌감 (Tannins)`;
+                tanninDesc.innerHTML = `<span>매끈함/가벼움</span><span>떫음 중간</span><span>매우 떫음/우디</span>`;
+            } else if (selectType === 'Beer') {
+                tanninLabel.innerHTML = `<i data-lucide="droplet" class="w-3.5 h-3.5 text-yellow-700"></i> 홉의 쌉싸름함 (Hop Bitterness)`;
+                tanninDesc.innerHTML = `<span>거의 없음/달콤</span><span>중간 비터</span><span>강렬하고 씁쓸한 홉</span>`;
+            } else {
+                tanninLabel.innerHTML = `<i data-lucide="droplet" class="w-3.5 h-3.5 text-gray-400"></i> 바디의 탄닌/떫음`;
+                tanninDesc.innerHTML = `<span>전혀없음</span><span>보통</span><span>두드러짐</span>`;
+            }
+
+            lucide.createIcons();
+
+            // Populate Color Presets
+            const presets = colorPalettePresets[selectType] || colorPalettePresets["Other"];
+            const presetContainer = document.getElementById('color-presets');
+            presetContainer.innerHTML = '';
+            
+            presets.forEach(p => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => {
+                    document.getElementById('form-color-picker').value = p.value;
+                    document.getElementById('form-color-name').value = p.name;
+                };
+                btn.className = "flex items-center gap-1 px-2 py-1 bg-dark-900 border border-dark-700 hover:border-gold-500/50 rounded text-xs text-gray-300 transition";
+                btn.innerHTML = `<span class="w-2.5 h-2.5 rounded-full inline-block" style="background-color: ${p.value};"></span> ${p.name}`;
+                presetContainer.appendChild(btn);
+            });
+
+            // Set default color based on first preset
+            if (presets.length > 0) {
+                document.getElementById('form-color-picker').value = presets[0].value;
+                document.getElementById('form-color-name').value = presets[0].name;
+            }
+
+            // Populate Aroma presets Pool
+            selectedFormAromas = [];
+            renderAromaPool(selectType);
+            updateLiveChart();
+        }
+
+        // Build Star selector for forms
+        function buildStarRatingSelector(initialRating = 3.0) {
+            const container = document.getElementById('form-star-rating');
+            container.innerHTML = '';
+            currentRatingValue = initialRating;
+            document.getElementById('rating-label').textContent = currentRatingValue.toFixed(1);
+
+            // 5 stars interactive
+            for (let i = 1; i <= 5; i++) {
+                const star = document.createElement('button');
+                star.type = 'button';
+                star.className = "text-2xl transition hover:scale-110";
+                
+                // Determine star outline or full based on index
+                if (i <= currentRatingValue) {
+                    star.innerHTML = "★";
+                    star.className += " text-gold-500";
+                } else if (i - 0.5 === currentRatingValue) {
+                    // Use a beautiful custom display
+                    star.innerHTML = "★";
+                    star.className += " text-gold-500 opacity-60";
+                } else {
+                    star.innerHTML = "☆";
+                    star.className += " text-gray-600";
+                }
+
+                // Star clicks allow increments of 1 star or half-stars
+                star.onclick = () => {
+                    let nextRating = i;
+                    // If clicked twice on the same star, toggle half star
+                    if (currentRatingValue === i) {
+                        nextRating = i - 0.5;
+                    }
+                    buildStarRatingSelector(nextRating);
+                };
+
+                container.appendChild(star);
+            }
+            document.getElementById('form-rating-value').value = currentRatingValue;
+        }
+
+        // Aroma Tags render
+        function renderAromaPool(beverageType) {
+            const container = document.getElementById('aroma-tag-pool');
+            container.innerHTML = '';
+
+            const tags = aromaPresets[beverageType] || aromaPresets["Other"];
+            tags.forEach(tag => {
+                const isSelected = selectedFormAromas.includes(tag);
+                const tagBtn = document.createElement('button');
+                tagBtn.type = 'button';
+                tagBtn.className = `px-2.5 py-1 text-xs rounded-lg border transition ${
+                    isSelected 
+                    ? 'bg-gold-500/20 border-gold-500 text-gold-400 font-medium' 
+                    : 'bg-dark-800 border-dark-600 text-gray-400 hover:text-white hover:border-dark-500'
+                }`;
+                tagBtn.textContent = tag;
+                tagBtn.onclick = () => toggleAromaTag(tag, tagBtn);
+                container.appendChild(tagBtn);
+            });
+        }
+
+        function toggleAromaTag(tag, element) {
+            if (selectedFormAromas.includes(tag)) {
+                selectedFormAromas = selectedFormAromas.filter(t => t !== tag);
+                element.className = 'px-2.5 py-1 text-xs rounded-lg border bg-dark-800 border-dark-600 text-gray-400 hover:text-white hover:border-dark-500 transition';
+            } else {
+                selectedFormAromas.push(tag);
+                element.className = 'px-2.5 py-1 text-xs rounded-lg border bg-gold-500/20 border-gold-500 text-gold-400 font-medium transition';
+            }
+        }
+
+        function addCustomAromaTag() {
+            const input = document.getElementById('custom-aroma-input');
+            const customVal = input.value.trim();
+            if (!customVal) return;
+
+            if (!selectedFormAromas.includes(customVal)) {
+                selectedFormAromas.push(customVal);
+                
+                // Add dynamically to the pool visually
+                const container = document.getElementById('aroma-tag-pool');
+                const tagBtn = document.createElement('button');
+                tagBtn.type = 'button';
+                tagBtn.className = 'px-2.5 py-1 text-xs rounded-lg border bg-gold-500/20 border-gold-500 text-gold-400 font-medium transition';
+                tagBtn.textContent = customVal;
+                tagBtn.onclick = () => toggleAromaTag(customVal, tagBtn);
+                
+                container.insertBefore(tagBtn, container.firstChild);
+                input.value = '';
+            }
+        }
+
+        // Update Color Display swatch circle when choosing visual color
+        function updateColorPreview() {
+            // Can be used to keep track of Hex
+        }
+
+        // Draw & Update real-time tasting profiles using dynamic values
+        function initLiveRadarChart() {
+            const ctx = document.getElementById('liveRadarChart').getContext('2d');
+            
+            const data = {
+                labels: ['단맛 (Sweet)', '산미 (Acid)', '탄닌/피트 (Tannin)', '바디감 (Body)', '여운 (Finish)', '알코올/튐 (Heat)'],
+                datasets: [{
+                    label: '맛 지표 프로필',
+                    data: [3, 3, 3, 3, 3, 3],
+                    fill: true,
+                    backgroundColor: 'rgba(217, 119, 6, 0.25)',
+                    borderColor: 'rgb(217, 119, 6)',
+                    pointBackgroundColor: 'rgb(217, 119, 6)',
+                    pointBorderColor: '#fff',
+                    pointHoverBackgroundColor: '#fff',
+                    pointHoverBorderColor: 'rgb(217, 119, 6)'
+                }]
+            };
+
+            const options = {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    r: {
+                        angleLines: { color: 'rgba(255, 255, 255, 0.1)' },
+                        grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                        pointLabels: { color: '#9ca3af', font: { size: 10 } },
+                        ticks: { display: false, stepSize: 1 },
+                        suggestedMin: 0,
+                        suggestedMax: 5
+                    }
+                },
+                plugins: {
+                    legend: { display: false }
+                }
+            };
+
+            liveChartInstance = new Chart(ctx, {
+                type: 'radar',
+                data: data,
+                options: options
+            });
+        }
+
+        function updateLiveChart() {
+            const sweet = parseInt(document.getElementById('slider-sweetness').value);
+            const acid = parseInt(document.getElementById('slider-acidity').value);
+            const tannin = parseInt(document.getElementById('slider-tannin').value);
+            const body = parseInt(document.getElementById('slider-body').value);
+            const finish = parseInt(document.getElementById('slider-finish').value);
+            const heat = parseInt(document.getElementById('slider-heat').value);
+
+            // Update live numeric value monitors
+            document.getElementById('slider-sweetness-val').innerText = sweet;
+            document.getElementById('slider-acidity-val').innerText = acid;
+            document.getElementById('slider-tannin-val').innerText = tannin;
+            document.getElementById('slider-body-val').innerText = body;
+            document.getElementById('slider-finish-val').innerText = finish;
+            document.getElementById('slider-heat-val').innerText = heat;
+
+            if (liveChartInstance) {
+                liveChartInstance.data.datasets[0].data = [sweet, acid, tannin, body, finish, heat];
+                liveChartInstance.update();
+            }
+        }
+
+        function saveNote(event) {
+            event.preventDefault();
+
+            const noteId = document.getElementById('note-id').value;
+            const name = document.getElementById('form-name').value.trim();
+            const type = document.getElementById('form-type').value;
+            const producer = document.getElementById('form-producer').value.trim() || 'N/A';
+            const region = document.getElementById('form-region').value.trim() || 'N/A';
+            const vintage = document.getElementById('form-vintage').value.trim() || 'N/A';
+            const abv = parseFloat(document.getElementById('form-abv').value) || 0;
+            const price = parseInt(document.getElementById('form-price').value) || 0;
+            const date = document.getElementById('form-date').value || new Date().toISOString().split('T')[0];
+            const rating = parseFloat(document.getElementById('form-rating-value').value);
+            const color = document.getElementById('form-color-picker').value;
+            const colorName = document.getElementById('form-color-name').value.trim() || '기본 설정 수색';
+            const food = document.getElementById('form-food').value.trim() || 'N/A';
+            const comments = document.getElementById('form-comments').value.trim() || '기록된 평이 없습니다.';
+
+            // Get profile values
+            const palate = {
+                sweetness: parseInt(document.getElementById('slider-sweetness').value),
+                acidity: parseInt(document.getElementById('slider-acidity').value),
+                tannin: parseInt(document.getElementById('slider-tannin').value),
+                body: parseInt(document.getElementById('slider-body').value),
+                finish: parseInt(document.getElementById('slider-finish').value),
+                heat: parseInt(document.getElementById('slider-heat').value)
+            };
+
+            const notePayload = {
+                id: noteId || 'note-' + Date.now(),
+                name,
+                type,
+                producer,
+                region,
+                vintage,
+                abv,
+                price,
+                date,
+                rating,
+                color,
+                colorName,
+                aromas: selectedFormAromas,
+                food,
+                comments,
+                palate
+            };
+
+            if (noteId) {
+                // Edit mode
+                const index = tastingNotes.findIndex(n => n.id === noteId);
+                if (index !== -1) {
+                    tastingNotes[index] = notePayload;
+                    showToast("시음 노트가 성공적으로 수정되었습니다.");
+                }
+            } else {
+                // Create mode
+                tastingNotes.unshift(notePayload);
+                showToast("새로운 시음 노트가 소장고에 보관되었습니다.");
+            }
+
+            // Save to local storage & Switch back
+            saveToLocalStorage();
+            switchTab('archive');
+            renderDashboard();
+            renderArchive();
+        }
+
+        function saveToLocalStorage() {
+            localStorage.setItem('sip_savour_notes', JSON.stringify(tastingNotes));
+        }
+
+        function resetForm() {
+            document.getElementById('note-form').reset();
+            document.getElementById('note-id').value = '';
+            document.getElementById('form-title').innerText = "새로운 시음기 작성";
+            setTodayDate();
+            
+            // Re-establish slider defaults
+            document.getElementById('slider-sweetness').value = 3;
+            document.getElementById('slider-acidity').value = 3;
+            document.getElementById('slider-tannin').value = 3;
+            document.getElementById('slider-body').value = 3;
+            document.getElementById('slider-finish').value = 3;
+            document.getElementById('slider-heat').value = 3;
+
+            onTypeChange();
+            buildStarRatingSelector(3.0);
+            updateLiveChart();
+        }
+
+        function renderArchive() {
+            const grid = document.getElementById('notes-grid');
+            grid.innerHTML = '';
+
+            const searchTerm = document.getElementById('search-input').value.toLowerCase();
+            const filterType = document.getElementById('filter-type').value;
+            const sortVal = document.getElementById('filter-sort').value;
+
+            // 1. Filtering
+            let filtered = tastingNotes.filter(note => {
+                const matchesSearch = note.name.toLowerCase().includes(searchTerm) || 
+                                      note.producer.toLowerCase().includes(searchTerm) || 
+                                      note.region.toLowerCase().includes(searchTerm) ||
+                                      note.comments.toLowerCase().includes(searchTerm);
+                
+                const matchesType = (filterType === 'all') || (note.type === filterType);
+
+                return matchesSearch && matchesType;
+            });
+
+            // 2. Sorting
+            if (sortVal === 'newest') {
+                filtered.sort((a, b) => new Date(b.date) - new Date(a.date));
+            } else if (sortVal === 'highest-rating') {
+                filtered.sort((a, b) => b.rating - a.rating);
+            } else if (sortVal === 'price-high') {
+                filtered.sort((a, b) => b.price - a.price);
+            } else if (sortVal === 'price-low') {
+                filtered.sort((a, b) => a.price - b.price);
+            }
+
+            // Show empty placeholder if no notes
+            if (filtered.length === 0) {
+                document.getElementById('no-notes-placeholder').classList.remove('hidden');
+                return;
+            } else {
+                document.getElementById('no-notes-placeholder').classList.add('hidden');
+            }
+
+            // 3. Render Cards
+            filtered.forEach(note => {
+                const card = document.createElement('div');
+                card.className = "bg-dark-800 border border-dark-700 hover:border-gold-500/40 rounded-xl overflow-hidden transition-all hover:-translate-y-1.5 duration-300 shadow-xl cursor-pointer flex flex-col justify-between";
+                card.onclick = () => openDetailModal(note.id);
+
+                // Build stars template
+                let starElements = '';
+                const fullStars = Math.floor(note.rating);
+                const hasHalf = note.rating % 1 !== 0;
+                for (let i = 0; i < 5; i++) {
+                    if (i < fullStars) {
+                        starElements += '★';
+                    } else if (i === fullStars && hasHalf) {
+                        starElements += '⯪';
+                    } else {
+                        starElements += '☆';
+                    }
+                }
+
+                // Beverage-specific badge color styling
+                let typeBadgeColor = "bg-red-950 text-red-400 border border-red-900/30";
+                if (note.type === 'Whiskey') typeBadgeColor = "bg-amber-950 text-amber-400 border border-amber-900/30";
+                if (note.type === 'Beer') typeBadgeColor = "bg-teal-950 text-teal-400 border border-teal-900/30";
+                if (note.type === 'Korean') typeBadgeColor = "bg-purple-950 text-purple-400 border border-purple-900/30";
+
+                card.innerHTML = `
+                    <!-- Color ribbon/accent -->
+                    <div class="h-1.5 w-full" style="background-color: ${note.color || '#d97706'}"></div>
+                    <div class="p-5 flex-grow flex flex-col justify-between space-y-4">
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase ${typeBadgeColor}">
+                                    ${note.type}
+                                </span>
+                                <span class="text-xs text-gray-500">${note.date}</span>
+                            </div>
+                            <h3 class="serif-title text-lg font-bold text-white line-clamp-1">${note.name}</h3>
+                            <p class="text-xs text-gray-400">${note.producer} • ${note.region}</p>
+                        </div>
+
+                        <!-- Palate summary meters -->
+                        <div class="grid grid-cols-3 gap-1 py-2 bg-dark-900 rounded-lg border border-dark-700/50 text-[10px] text-center text-gray-400">
+                            <div>
+                                <span class="block text-gray-500">Sweetness</span>
+                                <span class="font-bold text-white">${note.palate.sweetness}/5</span>
+                            </div>
+                            <div>
+                                <span class="block text-gray-500">Body</span>
+                                <span class="font-bold text-white">${note.palate.body}/5</span>
+                            </div>
+                            <div>
+                                <span class="block text-gray-500">Finish</span>
+                                <span class="font-bold text-white">${note.palate.finish}/5</span>
+                            </div>
+                        </div>
+
+                        <!-- Brief text preview -->
+                        <p class="text-xs text-gray-400 line-clamp-2 italic">"${note.comments}"</p>
+
+                        <!-- Footer parameters -->
+                        <div class="border-t border-dark-700/60 pt-3 flex items-center justify-between text-xs">
+                            <span class="text-gold-500 font-bold">${starElements} <span class="text-gray-400 ml-1">${note.rating.toFixed(1)}</span></span>
+                            <span class="text-gray-400 font-semibold">${note.price > 0 ? '₩' + note.price.toLocaleString() : '가격 미기재'}</span>
+                        </div>
+                    </div>
+                `;
+
+                grid.appendChild(card);
+            });
+        }
+
+        function renderDashboard() {
+            // Stats computations
+            const wineCount = tastingNotes.filter(n => n.type === 'Wine').length;
+            const whiskeyCount = tastingNotes.filter(n => n.type === 'Whiskey').length;
+            const etcCount = tastingNotes.filter(n => n.type !== 'Wine' && n.type !== 'Whiskey').length;
+            
+            document.getElementById('stat-wine-count').innerText = `${wineCount}개`;
+            document.getElementById('stat-whiskey-count').innerText = `${whiskeyCount}개`;
+            document.getElementById('stat-etc-count').innerText = `${etcCount}개`;
+
+            // Max Rating Note
+            if (tastingNotes.length > 0) {
+                const maxRating = Math.max(...tastingNotes.map(n => n.rating));
+                document.getElementById('stat-best-rating').innerText = `${maxRating.toFixed(1)} / 5.0`;
+            } else {
+                document.getElementById('stat-best-rating').innerText = '-';
+            }
+
+            // Category Chart Setup
+            renderCategoryPieChart(wineCount, whiskeyCount, etcCount);
+
+            // Recent Notes Highlights
+            const recentContainer = document.getElementById('recent-notes-container');
+            recentContainer.innerHTML = '';
+
+            const sortedNewest = [...tastingNotes].sort((a,b) => new Date(b.date) - new Date(a.date)).slice(0, 3);
+            if (sortedNewest.length === 0) {
+                recentContainer.innerHTML = `<div class="text-center py-12 text-gray-500 text-sm">기록된 시음 정보가 아직 없습니다.</div>`;
+                return;
+            }
+
+            sortedNewest.forEach(note => {
+                const item = document.createElement('div');
+                item.className = "flex items-center justify-between p-3 bg-dark-900 border border-dark-700 rounded-xl hover:border-gold-500/30 transition cursor-pointer";
+                item.onclick = () => openDetailModal(note.id);
+
+                let badgeColor = "bg-red-500";
+                if (note.type === "Whiskey") badgeColor = "bg-amber-500";
+                if (note.type === "Beer") badgeColor = "bg-teal-500";
+                if (note.type === "Korean") badgeColor = "bg-purple-500";
+
+                item.innerHTML = `
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="w-2.5 h-2.5 rounded-full flex-shrink-0 ${badgeColor}"></span>
+                        <div class="min-w-0">
+                            <h4 class="text-sm font-semibold text-white truncate">${note.name}</h4>
+                            <p class="text-xs text-gray-500">${note.producer} • ${note.date}</p>
+                        </div>
+                    </div>
+                    <div class="text-right flex-shrink-0 ml-2">
+                        <span class="text-xs text-gold-500 font-bold">★ ${note.rating.toFixed(1)}</span>
+                    </div>
+                `;
+                recentContainer.appendChild(item);
+            });
+        }
+
+        // Draw taste breakdown category doughnut
+        function renderCategoryPieChart(wine, whiskey, etc) {
+            const ctx = document.getElementById('categoryChart').getContext('2d');
+            const total = wine + whiskey + etc;
+
+            if (categoryChartInstance) {
+                categoryChartInstance.destroy();
+            }
+
+            if (total === 0) {
+                document.getElementById('categoryChart').classList.add('hidden');
+                document.getElementById('no-chart-placeholder').classList.remove('hidden');
+                return;
+            }
+
+            document.getElementById('categoryChart').classList.remove('hidden');
+            document.getElementById('no-chart-placeholder').classList.add('hidden');
+
+            const data = {
+                labels: ['와인 (Wine)', '위스키 (Whiskey)', '맥주/전통주/기타'],
+                datasets: [{
+                    data: [wine, whiskey, etc],
+                    backgroundColor: [
+                        '#be123c', // Burgundy rose-700
+                        '#d97706', // Amber-600
+                        '#4b5563'  // Cool Grey
+                    ],
+                    borderWidth: 0,
+                }]
+            };
+
+            const options = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            color: '#9ca3af',
+                            font: { size: 11 }
+                        }
+                    }
+                },
+                cutout: '70%'
+            };
+
+            categoryChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: data,
+                options: options
+            });
+        }
+
+        function openDetailModal(noteId) {
+            const note = tastingNotes.find(n => n.id === noteId);
+            if (!note) return;
+
+            // Header Elements
+            document.getElementById('modal-title-name').innerText = note.name;
+            document.getElementById('modal-badge-type').innerText = note.type;
+            
+            let typeBadgeClass = "px-2.5 py-1 rounded-full text-xs font-semibold tracking-wide uppercase ";
+            if (note.type === 'Wine') typeBadgeClass += "bg-red-950/60 text-red-400 border border-red-900/30";
+            else if (note.type === 'Whiskey') typeBadgeClass += "bg-amber-950/60 text-amber-400 border border-amber-900/30";
+            else if (note.type === 'Beer') typeBadgeClass += "bg-teal-950/60 text-teal-400 border border-teal-900/30";
+            else typeBadgeClass += "bg-purple-950/60 text-purple-400 border border-purple-900/30";
+            
+            document.getElementById('modal-badge-type').className = typeBadgeClass;
+            document.getElementById('modal-producer-region').innerText = `${note.producer} • ${note.region}`;
+
+            // Specs Segment
+            document.getElementById('modal-spec-vintage').innerText = note.vintage || '정보 없음';
+            document.getElementById('modal-spec-abv').innerText = note.abv ? `${note.abv}%` : '정보 없음';
+            document.getElementById('modal-spec-price').innerText = note.price > 0 ? `₩${note.price.toLocaleString()}` : '정보 없음';
+            document.getElementById('modal-spec-date').innerText = note.date;
+
+            // Stars
+            const starsContainer = document.getElementById('modal-stars-container');
+            starsContainer.innerHTML = '';
+            const fullStars = Math.floor(note.rating);
+            const hasHalf = note.rating % 1 !== 0;
+            for (let i = 0; i < 5; i++) {
+                const star = document.createElement('span');
+                star.className = "text-gold-500 text-lg";
+                if (i < fullStars) {
+                    star.innerHTML = '★';
+                } else if (i === fullStars && hasHalf) {
+                    star.innerHTML = '⯪';
+                } else {
+                    star.innerHTML = '☆';
+                    star.className = "text-gray-600 text-lg";
+                }
+                starsContainer.appendChild(star);
+            }
+            document.getElementById('modal-stars-num').innerText = `${note.rating.toFixed(1)} / 5.0`;
+
+            // Color Display
+            document.getElementById('modal-color-swatch').style.backgroundColor = note.color;
+            document.getElementById('modal-color-name').innerText = note.colorName || '지정되지 않음';
+
+            // Aromas Tags
+            const aromasContainer = document.getElementById('modal-aromas-container');
+            aromasContainer.innerHTML = '';
+            if (note.aromas && note.aromas.length > 0) {
+                note.aromas.forEach(tag => {
+                    const span = document.createElement('span');
+                    span.className = "px-2.5 py-1 bg-dark-900 border border-dark-700 rounded-lg text-xs text-gray-300";
+                    span.innerText = tag;
+                    aromasContainer.appendChild(span);
+                });
+            } else {
+                aromasContainer.innerHTML = `<span class="text-xs text-gray-500 italic">향 특징이 따로 선택되지 않았습니다.</span>`;
+            }
+
+            // Food pairings
+            if (note.food && note.food !== 'N/A') {
+                document.getElementById('modal-food-block').style.display = 'block';
+                document.getElementById('modal-food-text').innerText = note.food;
+            } else {
+                document.getElementById('modal-food-block').style.display = 'none';
+            }
+
+            // Comments
+            document.getElementById('modal-comments-text').innerText = note.comments;
+
+            // Palate Radar Details
+            document.getElementById('modal-p-sweet').innerText = `${note.palate.sweetness} / 5`;
+            document.getElementById('modal-p-acid').innerText = `${note.palate.acidity} / 5`;
+            document.getElementById('modal-p-body').innerText = `${note.palate.body} / 5`;
+            document.getElementById('modal-p-finish').innerText = `${note.palate.finish} / 5`;
+            document.getElementById('modal-p-heat').innerText = `${note.palate.heat} / 5`;
+
+            // Label Switcher based on Beverage Type (Tannins vs Peaty Hop)
+            const lbl = document.getElementById('modal-p-tannin-lbl');
+            if (note.type === 'Whiskey') {
+                lbl.innerText = '오크/피트';
+                document.getElementById('modal-p-tannin').innerText = `${note.palate.tannin} / 5`;
+            } else if (note.type === 'Wine') {
+                lbl.innerText = '탄닌감';
+                document.getElementById('modal-p-tannin').innerText = `${note.palate.tannin} / 5`;
+            } else if (note.type === 'Beer') {
+                lbl.innerText = '홉 비터';
+                document.getElementById('modal-p-tannin').innerText = `${note.palate.tannin} / 5`;
+            } else {
+                lbl.innerText = '탄닌/떫음';
+                document.getElementById('modal-p-tannin').innerText = `${note.palate.tannin} / 5`;
+            }
+
+            // Bind Action click handlers for Edit and Delete
+            document.getElementById('btn-modal-edit').onclick = () => {
+                closeDetailModal();
+                loadNoteToForm(noteId);
+            };
+
+            document.getElementById('btn-modal-delete').onclick = () => {
+                deleteNote(noteId);
+            };
+
+            // Build Modal Chart
+            buildModalRadarChart(note.palate);
+
+            // Display Modal
+            document.getElementById('detail-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden'; // Stop background scrolling
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detail-modal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        // Render Static Radar Chart in Details
+        function buildModalRadarChart(palate) {
+            const ctx = document.getElementById('modalRadarChart').getContext('2d');
+            
+            if (modalChartInstance) {
+                modalChartInstance.destroy();
+            }
+
+            const data = {
+                labels: ['단맛', '산미', '탄닌/피트', '바디감', '여운', '알코올/튐'],
+                datasets: [{
+                    data: [palate.sweetness, palate.acidity, palate.tannin, palate.body, palate.finish, palate.heat],
+                    fill: true,
+                    backgroundColor: 'rgba(217, 119, 6, 0.25)',
+                    borderColor: 'rgb(217, 119, 6)',
+                    pointBackgroundColor: 'rgb(217, 119, 6)',
+                    pointBorderColor: '#fff',
+                }]
+            };
+
+            const options = {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    r: {
+                        angleLines: { color: 'rgba(255, 255, 255, 0.1)' },
+                        grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                        pointLabels: { color: '#9ca3af', font: { size: 10 } },
+                        ticks: { display: false, stepSize: 1 },
+                        suggestedMin: 0,
+                        suggestedMax: 5
+                    }
+                },
+                plugins: {
+                    legend: { display: false }
+                }
+            };
+
+            modalChartInstance = new Chart(ctx, {
+                type: 'radar',
+                data: data,
+                options: options
+            });
+        }
+
+        // Load note into form for edits
+        function loadNoteToForm(noteId) {
+            const note = tastingNotes.find(n => n.id === noteId);
+            if (!note) return;
+
+            switchTab('add-note');
+            
+            document.getElementById('form-title').innerText = "시음 노트 수정하기";
+            document.getElementById('note-id').value = note.id;
+            document.getElementById('form-name').value = note.name;
+            document.getElementById('form-type').value = note.type;
+            document.getElementById('form-producer').value = note.producer !== 'N/A' ? note.producer : '';
+            document.getElementById('form-region').value = note.region !== 'N/A' ? note.region : '';
+            document.getElementById('form-vintage').value = note.vintage !== 'N/A' ? note.vintage : '';
+            document.getElementById('form-abv').value = note.abv || '';
+            document.getElementById('form-price').value = note.price || '';
+            document.getElementById('form-date').value = note.date;
+            
+            // Set Color Name & Preset
+            document.getElementById('form-color-picker').value = note.color;
+            document.getElementById('form-color-name').value = note.colorName;
+
+            // Load Slider values
+            document.getElementById('slider-sweetness').value = note.palate.sweetness;
+            document.getElementById('slider-acidity').value = note.palate.acidity;
+            document.getElementById('slider-tannin').value = note.palate.tannin;
+            document.getElementById('slider-body').value = note.palate.body;
+            document.getElementById('slider-finish').value = note.palate.finish;
+            document.getElementById('slider-heat').value = note.palate.heat;
+
+            // Rating Stars
+            buildStarRatingSelector(note.rating);
+
+            // Food & Comments
+            document.getElementById('form-food').value = note.food !== 'N/A' ? note.food : '';
+            document.getElementById('form-comments').value = note.comments;
+
+            // Handle Aromas Setup
+            selectedFormAromas = [...note.aromas];
+            
+            // Re-render Aromas
+            onTypeChange();
+        }
+
+        function deleteNote(noteId) {
+            // Replaces browser confirmation with soft custom confirmation logic
+            const isConfirmed = confirm("정말로 이 소중한 테이스팅 노트를 삭제하시겠습니까? 복구할 수 없습니다.");
+            if (!isConfirmed) return;
+
+            tastingNotes = tastingNotes.filter(n => n.id !== noteId);
+            saveToLocalStorage();
+            closeDetailModal();
+            renderDashboard();
+            renderArchive();
+            showToast("시음 노트가 안전하게 삭제되었습니다.");
+        }
+
+        // Dynamic Filter actions
+        function filterNotes() {
+            renderArchive();
+        }
+
+        // Toast Helper
+        function showToast(message) {
+            const toast = document.getElementById('toast-box');
+            document.getElementById('toast-message').innerText = message;
+            
+            // Slide in
+            toast.classList.remove('translate-x-full');
+            
+            // Auto hide
+            setTimeout(() => {
+                toast.classList.add('translate-x-full');
+            }, 3500);
+        }
+    </script>
+</body>
+</html>
